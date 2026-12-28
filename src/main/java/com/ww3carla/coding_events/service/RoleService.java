@@ -6,6 +6,8 @@ import com.ww3carla.coding_events.models.dto.RoleDto;
 import com.ww3carla.coding_events.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -17,7 +19,8 @@ public class RoleService {
     private final RoleMapper roleMapper;
 
     public RoleDto getRoleById(Integer id) {
-        return roleMapper.roleEntityToDto(roleRepository.findById(id).orElse(null));
+        return roleMapper.roleEntityToDto(roleRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
     }
 
     public RoleDto findByRole(String role) {

@@ -13,6 +13,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,6 +69,7 @@ public class EventController {
 
         if (errors.hasErrors()) {
             model.addAttribute("title", "Create Event");
+            model.addAttribute("categories", eventCategoryRepository.findAll());
             return "events/create";
         }
 
@@ -95,24 +98,17 @@ public class EventController {
 
     @GetMapping("detail")
     public String displayEventDetail(@RequestParam Integer eventId, Model model) {
-        Optional<Event> result = eventRepository.findById(eventId);
-
-        if (result.isEmpty()) {
-            model.addAttribute("title", "Invalid Event ID: " + eventId);
-        } else {
-            Event event = result.get();
-            model.addAttribute("title", event.getName() + " Details");
-            model.addAttribute("event", event);
-            model.addAttribute("tags", event.getTags());
-        }
+        Event event = findEvent(eventId);
+        model.addAttribute("title", event.getName() + " Details");
+        model.addAttribute("event", event);
+        model.addAttribute("tags", event.getTags());
         return "events/detail";
     }
 
     // responds to /events/add-tag?eventId=13
     @GetMapping("add-tag")
     public String displayAddTagForm(@RequestParam Integer eventId ,Model model) {
-        Optional<Event> result = eventRepository.findById(eventId);
-        Event event = result.get();
+        Event event = findEvent(eventId);
         model.addAttribute("title", "Add Tag to: " + event.getName());
         model.addAttribute("tags", tagRepository.findAll());
         EventTagDTO eventTag = new EventTagDTO();
@@ -121,7 +117,6 @@ public class EventController {
         return "events/add-tag.html";
     }
 
-    //se mai poate lucra la prindere de erori aici
     @PostMapping("add-tag")
     public String processAddTagForm(@ModelAttribute @Valid EventTagDTO eventTag, Errors errors ,Model model) {
         if(!errors.hasErrors()) {
@@ -131,8 +126,16 @@ public class EventController {
                 event.addTag(tag);
                 eventRepository.save(event);
             }
-            return "redirect:detail?eventId=" + event.getId();
+            return "redirect:/events/detail?eventId=" + event.getId();
         }
-        return "redirect:add-tag";
+        if (eventTag.getEvent() == null) {
+            return "redirect:/events";
+        }
+        return "redirect:/events/add-tag?eventId=" + eventTag.getEvent().getId();
+    }
+
+    private Event findEvent(Integer eventId) {
+        return eventRepository.findById(eventId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 }
