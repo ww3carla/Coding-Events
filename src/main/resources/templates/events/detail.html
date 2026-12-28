@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org/">
+<html lang="en" xmlns:th="http://www.thymeleaf.org/"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <head th:replace="~{fragments :: head}"></head>
 <body class="container">
 
@@ -27,7 +28,7 @@
   </tr>
 </table>
 
-<a th:href="'/events/add-tag?eventId=' + ${event.id}">Add Tag</a>
+<a sec:authorize="hasAnyAuthority('DEVELOPER','ADMIN')" th:href="'/events/add-tag?eventId=' + ${event.id}">Add Tag</a>
 
 </body>
 </html>

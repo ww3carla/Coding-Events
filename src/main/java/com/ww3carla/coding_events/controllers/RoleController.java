@@ -26,7 +26,9 @@ public class RoleController {
     }
 
     @GetMapping("/roles/{id}")
-    public RoleDto getRoleById(@PathVariable Integer id) {
-        return roleService.getRoleById(id);
+    public String getRoleById(@PathVariable Integer id, Model model) {
+        model.addAttribute("title", "Role");
+        model.addAttribute("roles", List.of(roleService.getRoleById(id)));
+        return "roles";
     }
 }

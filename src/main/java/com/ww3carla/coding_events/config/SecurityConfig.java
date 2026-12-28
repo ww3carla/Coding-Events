@@ -22,21 +22,19 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(authConfig -> {
-                    authConfig.requestMatchers(HttpMethod.GET, "/", "/login", "/register", "/error", "/login-error", "/logout", "/css/**").permitAll();
+                    // public
+                    authConfig.requestMatchers("/", "/login", "/login-error", "/register", "/error", "/css/**").permitAll();
                     authConfig.requestMatchers(HttpMethod.POST, "/createUser").permitAll();
-                    authConfig.requestMatchers(HttpMethod.GET, "/user").hasAuthority("ADMIN");
-                    authConfig.requestMatchers(HttpMethod.GET, "/admin").hasAuthority("ADMIN");
-                    authConfig.requestMatchers(HttpMethod.GET, "/roles").hasAuthority("ADMIN");
-                    authConfig.requestMatchers(HttpMethod.GET, "/developer").hasAuthority("DEVELOPER");
-                    authConfig.requestMatchers(HttpMethod.GET, "/users").hasAnyAuthority("ADMIN", "DEVELOPER");
-                    authConfig.requestMatchers(HttpMethod.GET, "/authorities").hasAnyAuthority("ADMIN", "DEVELOPER");
-                    authConfig.requestMatchers(HttpMethod.GET, "/events", "/categories", "/tags").hasAnyAuthority("USER" ,"DEVELOPER" ,"ADMIN");
-                    authConfig.requestMatchers(HttpMethod.GET, "/events/create").hasAnyAuthority("DEVELOPER" ,"ADMIN");
-                    authConfig.requestMatchers(HttpMethod.GET, "/events/delete").hasAnyAuthority("DEVELOPER" ,"ADMIN");
-                    authConfig.requestMatchers(HttpMethod.POST, "/events/delete").hasAnyAuthority("DEVELOPER" ,"ADMIN");
-                    authConfig.requestMatchers(HttpMethod.GET, "/tags/create", "/categories/create").hasAnyAuthority("ADMIN");
-                    authConfig.requestMatchers(HttpMethod.POST, "/tags/create", "/categories/create").hasAnyAuthority("ADMIN");
-                    authConfig.anyRequest().authenticated();
+
+                    // Rules match the path, not only GET, so the form and its submit are protected together.
+                    authConfig.requestMatchers("/events/create", "/events/delete", "/events/add-tag").hasAnyAuthority("DEVELOPER", "ADMIN");
+                    authConfig.requestMatchers("/users", "/users/*").hasAnyAuthority("DEVELOPER", "ADMIN");
+                    authConfig.requestMatchers("/categories/create", "/tags/create").hasAuthority("ADMIN");
+                    authConfig.requestMatchers("/roles", "/roles/*").hasAuthority("ADMIN");
+                    authConfig.requestMatchers(HttpMethod.GET, "/events", "/events/", "/events/detail", "/categories", "/tags").hasAnyAuthority("USER", "DEVELOPER", "ADMIN");
+
+                    // A new route stays closed until it gets its own rule above.
+                    authConfig.anyRequest().denyAll();
                 })
                 .formLogin(login -> {
                     login.loginPage("/login");

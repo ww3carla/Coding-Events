@@ -10,6 +10,8 @@ import com.ww3carla.coding_events.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -32,6 +34,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public boolean checkUsername(String username) {
+        return userRepository.existsByUsername(username);
+    }
+
+    @Override
     public UserDto registerUser(RegistrationRequest registrationRequest) {
         User user = User.builder()
                 .username(registrationRequest.getUsername())
@@ -49,7 +56,8 @@ public class UserServiceImpl implements UserService {
     }
 
     public UserDto getUserById (Integer id){
-        return userMapper.userEntityToDto(userRepository.findById(id).orElse(null));
+        return userMapper.userEntityToDto(userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
     }
 
     public List<UserDto> getAllUsers(){

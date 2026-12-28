@@ -25,7 +25,9 @@ public class UserController {
     }
 
     @GetMapping("/users/{id}")
-    public UserDto getUserById(@PathVariable Integer id) {
-        return userService.getUserById(id);
+    public String getUserById(@PathVariable Integer id, Model model) {
+        model.addAttribute("title", "User");
+        model.addAttribute("users", List.of(userService.getUserById(id)));
+        return "users";
     }
 }

@@ -9,6 +9,7 @@ import java.util.List;
 
 public interface UserService {
     boolean checkEmail(String email);
+    boolean checkUsername(String username);
 
     UserDto registerUser(RegistrationRequest registrationRequest);
 

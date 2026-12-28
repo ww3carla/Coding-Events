@@ -18,13 +18,13 @@
     </div>
   </div>
 
-<!--  first name e pus de 2 ori -->
   <form th:action="@{/createUser}" method="post" th:object="${user}" class="px-4">
     <div class="mb-3 row">
-      <label for="firstName" class="col-sm-2 col-form-label">Username</label>
+      <label for="username" class="col-sm-2 col-form-label">Username</label>
       <div class="col-sm-6">
         <input type="text"  id="username" autofocus="autofocus"
                class="form-control" required name="username" th:field="*{username}" >
+        <p class="error" th:errors="*{username}"></p>
       </div>
     </div>
 
@@ -33,6 +33,7 @@
       <div class="col-sm-6">
         <input type="text"  id="firstName" autofocus="autofocus"
                class="form-control" required name="firstName" th:field="*{firstName}" >
+        <p class="error" th:errors="*{firstName}"></p>
       </div>
     </div>
 
@@ -41,6 +42,7 @@
       <div class="col-sm-6">
         <input type="text"  id="lastName" autofocus="autofocus"
                class="form-control" required name="lastName" th:field="*{lastName}" >
+        <p class="error" th:errors="*{lastName}"></p>
       </div>
     </div>
 
@@ -49,6 +51,7 @@
       <div class="col-sm-6">
         <input type="text"  id="emailAddress" autofocus="autofocus"
                class="form-control" required name="emailAddress" th:field="*{emailAddress}" >
+        <p class="error" th:errors="*{emailAddress}"></p>
       </div>
     </div>
 
@@ -57,6 +60,7 @@
       <div class="col-sm-6">
         <input type="password"  id="password" autofocus="autofocus"
                class="form-control" required name="password" th:field="*{password}" >
+        <p class="error" th:errors="*{password}"></p>
       </div>
     </div>
     <div>
